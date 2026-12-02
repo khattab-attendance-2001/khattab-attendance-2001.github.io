@@ -415,7 +415,7 @@ body[data-theme="dark"] .composer textarea{background:#0e1219; border-color:#2b3
     <div class="chat-scroll" id="scroller"><div class="chat-col" id="chatcol"></div></div>
     <div class="composer">
       <div class="up-menu hidden" id="up-menu">
-        <button id="up-cam"></button><button id="up-gal"></button>
+        <button id="up-cam"></button><button id="up-gal"></button><button id="up-pdf"></button>
       </div>
       <div class="composer-inner">
         <button class="up-btn" id="up-btn">📷</button>
@@ -428,7 +428,8 @@ body[data-theme="dark"] .composer textarea{background:#0e1219; border-color:#2b3
 </section>
 
 <input type="file" id="f-cam" accept="image/*" capture="environment" class="hidden">
-<input type="file" id="f-gal" accept="image/*" class="hidden">
+<input type="file" id="f-gal" accept="image/*,application/pdf,.pdf" class="hidden">
+<input type="file" id="f-pdf" accept="application/pdf,.pdf" class="hidden">
 <div id="modal-root"></div>
 
 <script>/* Attendance rule engine. Pure functions, no DOM. Works in browser and node. */
@@ -578,7 +579,7 @@ body[data-theme="dark"] .composer textarea{background:#0e1219; border-color:#2b3
       createAcc: 'إنشاء الحساب', loginHint: 'تاريخك بيتزامن على أي جهاز بالكود + كلمة السر. الكود مش كفاية لوحده.',
       newChat: '+ تحليل جديد', prev: 'التحليلات السابقة', synced: 'متزامن على كل أجهزتك', clearAll: '🗑 مسح كل التاريخ', install: '📲 ثبّت على موبايلك',
       admin: '🛡 لوحة الأدمن', signout: '↩ تسجيل خروج', hint: 'التحليل والـOCR بيحصلوا على جهازك. الصور مش بتتبعت لأي سيرفر.',
-      ph: 'اكتب أو الصق نص الإيميل…', cam: '📷 كاميرا', gal: '🖼 المعرض', file: '🖼 اختار صورة',
+      ph: 'اكتب أو الصق نص الإيميل…', cam: '📷 كاميرا', gal: '🖼 المعرض', pdfBtn: '📄 ملف PDF', readingPdf: 'بقرا ملف الـPDF على جهازك…', pdfFail: 'معرفتش أقرا ملف الـPDF. جرب تحفظ الإيميل PDF تاني أو الصق النص.', file: '🖼 اختار صورة',
       welcome: 'أهلاً بيك! ابعتلي صورة إيميل الأذونات أو الصق نص الإيميل، وأنا أطلعلك التحليل كامل: الجدول، الإجماليات، السماحية، والطلبات.',
       remFinal: 'تذكير نافذة التقديم', remFinalD: 'فكرني من 1 لـ4 كل شهر بنافذة التقديم الأخيرة', remSheet: 'تذكير وصول الشيت', remSheetD: 'فكرني أيام 11 و21 و1 إن الشيت الجديد المفروض يكون وصل على الإيميل',
       bannerFinal: function (n) { return n === 0 ? '⏳ النهاردة آخر يوم في نافذة التقديم النهائية.' : '⏳ نافذة التقديم النهائية شغالة دلوقتي. باقي ' + n + ' يوم.'; }, bannerSheet: '📬 النهاردة يوم وصول الشيت. اتأكد إنه وصل على الإيميل.',
@@ -601,7 +602,7 @@ body[data-theme="dark"] .composer textarea{background:#0e1219; border-color:#2b3
       createAcc: 'Create account', loginHint: 'Your history syncs to any device with code + password. The code alone is not enough.',
       newChat: '+ New analysis', prev: 'Previous analyses', synced: 'Synced across your devices', clearAll: '🗑 Clear all history', install: '📲 Install on your phone',
       admin: '🛡 Admin panel', signout: '↩ Sign out', hint: 'Analysis and OCR run on your device. Photos never go to a server.',
-      ph: 'Type or paste the email text…', cam: '📷 Camera', gal: '🖼 Gallery', file: '🖼 Choose image',
+      ph: 'Type or paste the email text…', cam: '📷 Camera', gal: '🖼 Gallery', pdfBtn: '📄 PDF file', readingPdf: 'Reading the PDF on your device…', pdfFail: 'Could not read the PDF. Save the email as PDF again or paste the text.', file: '🖼 Choose image',
       welcome: 'Welcome! Send a screenshot of the permission email or paste its text, and I will give you the full analysis: table, totals, free minutes and requests.',
       remFinal: 'Final-window reminder', remFinalD: 'Remind me on days 1 to 4 every month about the final submission window', remSheet: 'Sheet-arrival reminder', remSheetD: 'Remind me on days 11, 21 and 1 that the new sheet should have arrived by email',
       bannerFinal: function (n) { return n === 0 ? '⏳ Today is the last day of the final submission window.' : '⏳ The final submission window is open. ' + n + ' day(s) left.'; }, bannerSheet: '📬 Today is a sheet day. Check that it arrived by email.',
@@ -642,7 +643,7 @@ body[data-theme="dark"] .composer textarea{background:#0e1219; border-color:#2b3
     $('new-chat').textContent = t('newChat'); $('clear-all').textContent = t('clearAll'); $('install-row').textContent = t('install');
     $('admin-row').textContent = t('admin'); $('signout-row').textContent = t('signout'); $('txt').placeholder = t('ph');
     $('up-cam').textContent = t('cam'); $('up-gal').textContent = isMobile() ? t('gal') : t('file');
-    $('up-cam').classList.toggle('hidden', !isMobile());
+    $('up-cam').classList.toggle('hidden', !isMobile()); $('up-pdf').textContent = t('pdfBtn');
     $('hi').textContent = 'Hi ' + (S.user ? S.user.name : '');
     document.title = t('appName');
   }
@@ -861,8 +862,8 @@ body[data-theme="dark"] .composer textarea{background:#0e1219; border-color:#2b3
     if (isMobile()) $('up-menu').classList.toggle('hidden'); else $('f-gal').click();
   };
   document.addEventListener('click', function () { $('up-menu').classList.add('hidden'); });
-  $('up-cam').onclick = function () { $('f-cam').click(); }; $('up-gal').onclick = function () { $('f-gal').click(); };
-  ['f-cam', 'f-gal'].forEach(function (id) { $(id).onchange = function () { var f = this.files[0]; this.value = ''; if (f) readImage(f); }; });
+  $('up-pdf').onclick = function () { $('f-pdf').click(); }; $('up-cam').onclick = function () { $('f-cam').click(); }; $('up-gal').onclick = function () { $('f-gal').click(); };
+  ['f-cam', 'f-gal', 'f-pdf'].forEach(function (id) { $(id).onchange = function () { var f = this.files[0]; this.value = ''; if (!f) return; if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) readPdf(f); else readImage(f); }; });
 
   function loadScript(src) {
     return new Promise(function (res, rej) { if (window.Tesseract) return res(); var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
@@ -923,6 +924,39 @@ body[data-theme="dark"] .composer textarea{background:#0e1219; border-color:#2b3
       }; im.onerror = rej; im.src = url;
     });
   }
+  /* PDF: the email saved as PDF has a real text layer. Read it on the device, no OCR. */
+  function loadLib(src, test) {
+    return new Promise(function (res, rej) { if (test()) return res(); var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  }
+  function readPdf(file) {
+    var col = $('chatcol'); S.current = null; S.pending = null; renderSide();
+    col.innerHTML = '<div class="msg user"><span class="pre">PDF</span></div><div class="msg ai"><div class="who">🕢 ' + t('appName') + '</div><div class="busy" id="ocr-st">' + t('readingPdf') + '</div></div>';
+    var V = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+    loadLib(V + 'pdf.min.js', function () { return !!window.pdfjsLib; }).then(function () {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = V + 'pdf.worker.min.js';
+      return file.arrayBuffer();
+    }).then(function (buf) { return window.pdfjsLib.getDocument({ data: buf }).promise; }).then(function (doc) {
+      var K = 5, words = [], lines = [], jobs = [], p;
+      for (p = 1; p <= doc.numPages; p++) (function (pn) { jobs.push(doc.getPage(pn).then(function (pg) { return pg.getTextContent().then(function (tc) { return { pn: pn, items: tc.items, h: pg.view[3] }; }); })); })(p);
+      return Promise.all(jobs).then(function (pages) {
+        pages.forEach(function (pg) {
+          var off = pg.pn * 100000, rows = {};
+          pg.items.forEach(function (it) {
+            if (!it.str || !it.str.trim()) return;
+            var x = it.transform[4], y = pg.h - it.transform[5], hh = Math.max(it.height || 0, 6), w = it.width || it.str.length * hh * 0.5;
+            words.push({ text: it.str, bbox: { x0: x * K, x1: (x + w) * K, y0: (off + y - hh) * K, y1: (off + y) * K } });
+            var key = Math.round(y / 3); (rows[key] = rows[key] || []).push({ x: x, s: it.str });
+          });
+          Object.keys(rows).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) {
+            lines.push(rows[k].sort(function (a, b) { return a.x - b.x; }).map(function (r) { return r.s; }).join(' '));
+          });
+        });
+        return rowsFromWords(words) + '\n' + lines.join('\n');
+      });
+    }).then(function (text) { startPending(E.parseText(text), 'PDF', false); })
+      .catch(function () { var st = $('ocr-st'); if (st) st.textContent = t('pdfFail'); });
+  }
+
   function readImage(file) {
     var col = $('chatcol'); S.current = null; S.pending = null; renderSide();
     col.innerHTML = '<div class="msg user"><span class="pre">' + t('photo') + '</span></div><div class="msg ai"><div class="who">🕢 ' + t('appName') + '</div><div class="busy" id="ocr-st">' + t('reading') + '</div></div>';
