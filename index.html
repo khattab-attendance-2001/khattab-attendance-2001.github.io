@@ -909,7 +909,7 @@ body[data-theme="dark"] .composer textarea{background:#0e1219; border-color:#2b3
     return new Promise(function (res, rej) {
       var url = URL.createObjectURL(file), im = new Image();
       im.onload = function () {
-        var sc = Math.min(2600 / Math.max(im.width, im.height), Math.max(1, 1800 / im.width)), c = document.createElement('canvas');
+        var sc = Math.max(1, 1600 / im.width); if (im.height * sc > 9000) sc = 9000 / im.height; var c = document.createElement('canvas');
         c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
         var g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height);
         try {
