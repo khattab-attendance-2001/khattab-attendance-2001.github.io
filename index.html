@@ -584,7 +584,7 @@ body[data-theme="dark"] .composer textarea{background:#0e1219; border-color:#2b3
       bannerFinal: function (n) { return '⏳ نافذة التقديم النهائية شغالة دلوقتي. باقي ' + n + ' يوم.'; }, bannerSheet: '📬 النهاردة يوم وصول الشيت. اتأكد إنه وصل على الإيميل.',
       errBadLogin: 'الكود أو كلمة السر غلط', errLocked: 'محاولات كتير غلط. استنى 15 دقيقة وجرب تاني', errCode: 'الكود لازم 8 أرقام بس', errName: 'اكتب اسمك (حروف أو أرقام)', errPw: 'كلمة السر 6 حروف على الأقل، حروف وأرقام ورموز كيبورد بس', errExists: 'الكود ده ليه حساب بالفعل — سجل دخول بدل ما تعمل حساب جديد', errNet: 'مفيش اتصال بالسيرفر. جرب تاني', errGeneric: 'حصل خطأ. جرب تاني',
       reading: 'بقرا الصورة على جهازك…', readFail: 'معرفتش أقرا الصورة. اتأكد إنها واضحة أو الصق النص.', gridTitle: 'راجع البيانات وعدّل أي غلط قبل التحليل',
-      date: 'التاريخ', day: 'اليوم', inn: 'In', out: 'Out', add: '+ سطر', analyze: 'حلل', cancel: 'إلغاء', noRows: 'ملقتش أي أيام في الصورة أو النص. ضيف الأيام بنفسك أو جرب صورة أوضح.', badRow: 'في سطر فيه تاريخ أو وقت غلط', needDate: 'اكتب تاريخ بصيغة 03-12-2026',
+      date: 'التاريخ', day: 'اليوم', inn: 'In', out: 'Out', add: '+ سطر', analyze: 'حلل', cancel: 'إلغاء', noRows: 'مش قادرين نقرأ الأيام من الصورة بوضوح. ده مش معناه إن مفيش تأخيرات. جرب صورة أوضح، أو الصق نص الإيميل، أو ضيف الأيام بإيدك.', badRow: 'في سطر فيه تاريخ أو وقت غلط', needDate: 'اكتب تاريخ بصيغة 03-12-2026',
       problemDays: '📋 أيام المشاكل', totals: '🧮 الإجماليات', tLate: 'إجمالي التأخير', tEarly: 'إجمالي الانصراف', tDef: 'العجز الكلي', tFree: 'السماحية (مستهلكة)', tRem: 'المتبقي للطلبات',
       freeDist: function (n) { return '✨ توزيع الـ' + n + ' دقيقة المجانية'; }, fullDay: 'يوم %d كامل', fromDay: 'من يوم %d', sum: 'المجموع', noFree: 'مفيش دقائق محتاجة سماحية.',
       reqs: '📝 الطلبات المطلوبة', mark: 'علم على اللي خلصته', done: function (a, b) { return 'خلصت ' + a + ' من ' + b; }, srcNote: 'كل الطلبات من: Previous 3 Years Balance، وبعدها Annual Leave، بعدها Leave Without Pay، بعدها Rest Substitution Days',
@@ -607,7 +607,7 @@ body[data-theme="dark"] .composer textarea{background:#0e1219; border-color:#2b3
       bannerFinal: function (n) { return '⏳ The final submission window is open. ' + n + ' day(s) left.'; }, bannerSheet: '📬 Today is a sheet day. Check that it arrived by email.',
       errBadLogin: 'Wrong code or password', errLocked: 'Too many wrong attempts. Wait 15 minutes and try again', errCode: 'The code must be exactly 8 digits', errName: 'Enter your name (letters or digits)', errPw: 'Password: at least 6 characters, letters, digits and keyboard symbols only', errExists: 'This code already has an account. Sign in instead of creating a new one', errNet: 'Cannot reach the server. Try again', errGeneric: 'Something went wrong. Try again',
       reading: 'Reading the image on your device…', readFail: 'Could not read the image. Make sure it is clear, or paste the text.', gridTitle: 'Review the data and fix any mistake before analyzing',
-      date: 'Date', day: 'Day', inn: 'In', out: 'Out', add: '+ Row', analyze: 'Analyze', cancel: 'Cancel', noRows: 'No days found in the image or text. Add the days yourself or try a clearer image.', badRow: 'A row has a wrong date or time', needDate: 'Enter a date like 03-12-2026',
+      date: 'Date', day: 'Day', inn: 'In', out: 'Out', add: '+ Row', analyze: 'Analyze', cancel: 'Cancel', noRows: 'We could not read the days from this image clearly. This does NOT mean you have no lateness. Try a clearer image, paste the email text, or add the days by hand.', badRow: 'A row has a wrong date or time', needDate: 'Enter a date like 03-12-2026',
       problemDays: '📋 Problem days', totals: '🧮 Totals', tLate: 'Total lateness', tEarly: 'Total early leave', tDef: 'Combined deficit', tFree: 'Free minutes (consumed)', tRem: 'Remaining to submit',
       freeDist: function (n) { return '✨ Distribution of the ' + n + ' free minutes'; }, fullDay: 'Day %d, full', fromDay: 'From day %d', sum: 'Total', noFree: 'Nothing needs free minutes.',
       reqs: '📝 Requests to submit', mark: 'tick what you finished', done: function (a, b) { return 'Done ' + a + ' of ' + b; }, srcNote: 'All from: Previous 3 Years Balance, then Annual Leave, then Leave Without Pay, then Rest Substitution Days',
@@ -867,12 +867,58 @@ body[data-theme="dark"] .composer textarea{background:#0e1219; border-color:#2b3
   function loadScript(src) {
     return new Promise(function (res, rej) { if (window.Tesseract) return res(); var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
   }
+  /* Rebuild "DD-MM-YYYY in out" lines from word boxes. Outlook tables on phones wrap the date into 3 stacked lines (19- / 11- / 2026), which line-based parsing cannot see. */
+  function rowsFromWords(words) {
+    var W = [];
+    (words || []).forEach(function (w) {
+      var b = w.bbox || {}, tx = E.toDigits(String(w.text || ''));
+      if (!tx || b.x0 == null) return;
+      var re = /\d{1,2}:\d{2}|\d{4}|\d{1,2}[-\/.]/g, m, bw = b.x1 - b.x0, h = Math.max(8, b.y1 - b.y0);
+      while ((m = re.exec(tx))) {
+        var it = m[0], i = m.index, pc = i > 0 ? tx.charAt(i - 1) : '', nc = tx.charAt(i + it.length);
+        if (/\d/.test(pc) || /\d/.test(nc)) continue;
+        if (/^\d{4}$/.test(it) && !/^20\d\d$/.test(it)) continue;
+        var iw = Math.max(8, bw * it.length / tx.length);
+        W.push({ t: it, x: b.x0 + bw * (i + it.length / 2) / tx.length, y: (b.y0 + b.y1) / 2, h: h, w: iw });
+      }
+    });
+    var out = [];
+    W.forEach(function (yr) {
+      if (!/^20\d\d$/.test(yr.t)) return;
+      var near = function (re, y) {
+        var best = null;
+        W.forEach(function (c) {
+          if (!re.test(c.t) || c.y >= y - c.h * 0.4 || y - c.y > c.h * 3 || Math.abs(c.x - yr.x) > Math.max(110, c.w * 2)) return;
+          if (!best || c.y > best.y) best = c;
+        });
+        return best;
+      };
+      var mo = near(/^\d{1,2}[-\/.]$/, yr.y); if (!mo) return;
+      var dy = near(/^\d{1,2}[-\/.]$/, mo.y); if (!dy) return;
+      var top = dy.y - dy.h * 1.5, bot = yr.y + yr.h * 1.5, times = [];
+      W.forEach(function (c) {
+        var m = /^(\d{1,2}):(\d{2})/.exec(c.t);
+        if (m && c.y >= top && c.y <= bot && c.x > yr.x) times.push({ x: c.x, v: m[1] + ':' + m[2] });
+      });
+      times.sort(function (a, b) { return a.x - b.x; });
+      out.push(parseInt(dy.t, 10) + '-' + parseInt(mo.t, 10) + '-' + yr.t + ' ' + times.slice(0, 2).map(function (z) { return z.v; }).join(' '));
+    });
+    return out.join('\n');
+  }
   function prep(file) {
     return new Promise(function (res, rej) {
       var url = URL.createObjectURL(file), im = new Image();
       im.onload = function () {
-        var sc = Math.min(1, 2200 / Math.max(im.width, im.height)), c = document.createElement('canvas');
-        c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        var sc = Math.min(2600 / Math.max(im.width, im.height), Math.max(1, 1800 / im.width)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+        var g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height);
+        try {
+          var d = g.getImageData(0, 0, c.width, c.height), px = d.data, sum = 0, n = 0, i;
+          for (i = 0; i < px.length; i += 40) { sum += px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114; n++; }
+          var dark = sum / n < 128;
+          for (i = 0; i < px.length; i += 4) { var v = px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114; if (dark) v = 255 - v; px[i] = px[i + 1] = px[i + 2] = v; }
+          g.putImageData(d, 0, 0);
+        } catch (e) {}
         res({ canvas: c, thumb: url });
       }; im.onerror = rej; im.src = url;
     });
@@ -883,7 +929,14 @@ body[data-theme="dark"] .composer textarea{background:#0e1219; border-color:#2b3
     prep(file).then(function (p) {
       col.querySelector('.msg.user').insertAdjacentHTML('beforeend', '<img src="' + p.thumb + '" style="margin-top:8px;max-width:220px;max-height:160px;border-radius:12px;display:block">');
       return loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js').then(function () {
-        return Tesseract.recognize(p.canvas, 'eng', { logger: function (m) { if (m.status === 'recognizing text' && $('ocr-st')) $('ocr-st').textContent = t('reading') + ' ' + Math.round(m.progress * 100) + '%'; } });
+        var logger = function (m) { if (m.status === 'recognizing text' && $('ocr-st')) $('ocr-st').textContent = t('reading') + ' ' + Math.round(m.progress * 100) + '%'; };
+        var pass = function (psm) {
+          return Tesseract.createWorker('eng', 1, { logger: logger }).then(function (wk) {
+            return wk.setParameters({ tessedit_pageseg_mode: psm }).then(function () { return wk.recognize(p.canvas); })
+              .then(function (r) { return wk.terminate().then(function () { return r; }, function () { return r; }); });
+          }).then(function (r) { var d = r.data; return { data: { text: rowsFromWords(d.words) + '\n' + d.text } }; });
+        };
+        return pass('6').then(function (r) { return E.parseText(r.data.text).length ? r : pass('3'); });
       });
     }).then(function (r) { startPending(E.parseText(r.data.text), t('photo'), true); })
       .catch(function () { var st = $('ocr-st'); if (st) st.textContent = t('readFail'); });
