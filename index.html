@@ -910,7 +910,7 @@ body[data-theme="dark"] .composer textarea{background:#0e1219; border-color:#2b3
     return new Promise(function (res, rej) {
       var url = URL.createObjectURL(file), im = new Image();
       im.onload = function () {
-        var sc = Math.max(1, 1600 / im.width); if (im.height * sc > 9000) sc = 9000 / im.height; var c = document.createElement('canvas');
+        var sc = Math.max(1, 2400 / im.width); if (im.height * sc > 9000) sc = 9000 / im.height; var c = document.createElement('canvas');
         c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
         var g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height);
         try {
@@ -918,6 +918,14 @@ body[data-theme="dark"] .composer textarea{background:#0e1219; border-color:#2b3
           for (i = 0; i < px.length; i += 40) { sum += px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114; n++; }
           var dark = sum / n < 128;
           for (i = 0; i < px.length; i += 4) { var v = px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114; if (dark) v = 255 - v; px[i] = px[i + 1] = px[i + 2] = v; }
+          /* denoise + stretch contrast: gaussian blur sigma 1.2, levels 15%-85% (kills JPEG/blur noise, big accuracy gain in tests) */
+          var W = c.width, H = c.height, a = new Float32Array(W * H), b = new Float32Array(W * H), k = [], ks = 0, r = 4, x, y, j, acc;
+          for (j = -r; j <= r; j++) { var kv = Math.exp(-(j * j) / (2 * 1.44)); k.push(kv); ks += kv; }
+          for (j = 0; j < k.length; j++) k[j] /= ks;
+          for (i = 0; i < W * H; i++) a[i] = px[i * 4];
+          for (y = 0; y < H; y++) for (x = 0; x < W; x++) { acc = 0; for (j = -r; j <= r; j++) { var xx = x + j; xx = xx < 0 ? 0 : xx >= W ? W - 1 : xx; acc += a[y * W + xx] * k[j + r]; } b[y * W + x] = acc; }
+          for (y = 0; y < H; y++) for (x = 0; x < W; x++) { acc = 0; for (j = -r; j <= r; j++) { var yy = y + j; yy = yy < 0 ? 0 : yy >= H ? H - 1 : yy; acc += b[yy * W + x] * k[j + r]; } a[y * W + x] = acc; }
+          for (i = 0; i < W * H; i++) { var q = (a[i] - 38.25) / 178.5 * 255; q = q < 0 ? 0 : q > 255 ? 255 : q; px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = q; }
           g.putImageData(d, 0, 0);
         } catch (e) {}
         res({ canvas: c, thumb: url });
