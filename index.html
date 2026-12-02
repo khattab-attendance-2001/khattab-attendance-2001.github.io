@@ -581,7 +581,7 @@ body[data-theme="dark"] .composer textarea{background:#0e1219; border-color:#2b3
       ph: 'اكتب أو الصق نص الإيميل…', cam: '📷 كاميرا', gal: '🖼 المعرض', file: '🖼 اختار صورة',
       welcome: 'أهلاً بيك! ابعتلي صورة إيميل الأذونات أو الصق نص الإيميل، وأنا أطلعلك التحليل كامل: الجدول، الإجماليات، السماحية، والطلبات.',
       remFinal: 'تذكير نافذة التقديم', remFinalD: 'فكرني من 1 لـ4 كل شهر بنافذة التقديم الأخيرة', remSheet: 'تذكير وصول الشيت', remSheetD: 'فكرني أيام 11 و21 و1 إن الشيت الجديد المفروض يكون وصل على الإيميل',
-      bannerFinal: function (n) { return '⏳ نافذة التقديم النهائية شغالة دلوقتي. باقي ' + n + ' يوم.'; }, bannerSheet: '📬 النهاردة يوم وصول الشيت. اتأكد إنه وصل على الإيميل.',
+      bannerFinal: function (n) { return n === 0 ? '⏳ النهاردة آخر يوم في نافذة التقديم النهائية.' : '⏳ نافذة التقديم النهائية شغالة دلوقتي. باقي ' + n + ' يوم.'; }, bannerSheet: '📬 النهاردة يوم وصول الشيت. اتأكد إنه وصل على الإيميل.',
       errBadLogin: 'الكود أو كلمة السر غلط', errLocked: 'محاولات كتير غلط. استنى 15 دقيقة وجرب تاني', errCode: 'الكود لازم 8 أرقام بس', errName: 'اكتب اسمك (حروف أو أرقام)', errPw: 'كلمة السر 6 حروف على الأقل، حروف وأرقام ورموز كيبورد بس', errExists: 'الكود ده ليه حساب بالفعل — سجل دخول بدل ما تعمل حساب جديد', errNet: 'مفيش اتصال بالسيرفر. جرب تاني', errGeneric: 'حصل خطأ. جرب تاني',
       reading: 'بقرا الصورة على جهازك…', readFail: 'معرفتش أقرا الصورة. اتأكد إنها واضحة أو الصق النص.', gridTitle: 'راجع البيانات وعدّل أي غلط قبل التحليل',
       date: 'التاريخ', day: 'اليوم', inn: 'In', out: 'Out', add: '+ سطر', analyze: 'حلل', cancel: 'إلغاء', noRows: 'مش قادرين نقرأ الأيام من الصورة بوضوح. ده مش معناه إن مفيش تأخيرات. جرب صورة أوضح، أو الصق نص الإيميل، أو ضيف الأيام بإيدك.', badRow: 'في سطر فيه تاريخ أو وقت غلط', needDate: 'اكتب تاريخ بصيغة 03-12-2026',
@@ -604,7 +604,7 @@ body[data-theme="dark"] .composer textarea{background:#0e1219; border-color:#2b3
       ph: 'Type or paste the email text…', cam: '📷 Camera', gal: '🖼 Gallery', file: '🖼 Choose image',
       welcome: 'Welcome! Send a screenshot of the permission email or paste its text, and I will give you the full analysis: table, totals, free minutes and requests.',
       remFinal: 'Final-window reminder', remFinalD: 'Remind me on days 1 to 4 every month about the final submission window', remSheet: 'Sheet-arrival reminder', remSheetD: 'Remind me on days 11, 21 and 1 that the new sheet should have arrived by email',
-      bannerFinal: function (n) { return '⏳ The final submission window is open. ' + n + ' day(s) left.'; }, bannerSheet: '📬 Today is a sheet day. Check that it arrived by email.',
+      bannerFinal: function (n) { return n === 0 ? '⏳ Today is the last day of the final submission window.' : '⏳ The final submission window is open. ' + n + ' day(s) left.'; }, bannerSheet: '📬 Today is a sheet day. Check that it arrived by email.',
       errBadLogin: 'Wrong code or password', errLocked: 'Too many wrong attempts. Wait 15 minutes and try again', errCode: 'The code must be exactly 8 digits', errName: 'Enter your name (letters or digits)', errPw: 'Password: at least 6 characters, letters, digits and keyboard symbols only', errExists: 'This code already has an account. Sign in instead of creating a new one', errNet: 'Cannot reach the server. Try again', errGeneric: 'Something went wrong. Try again',
       reading: 'Reading the image on your device…', readFail: 'Could not read the image. Make sure it is clear, or paste the text.', gridTitle: 'Review the data and fix any mistake before analyzing',
       date: 'Date', day: 'Day', inn: 'In', out: 'Out', add: '+ Row', analyze: 'Analyze', cancel: 'Cancel', noRows: 'We could not read the days from this image clearly. This does NOT mean you have no lateness. Try a clearer image, paste the email text, or add the days by hand.', badRow: 'A row has a wrong date or time', needDate: 'Enter a date like 03-12-2026',
@@ -740,7 +740,7 @@ body[data-theme="dark"] .composer textarea{background:#0e1219; border-color:#2b3
   }
   function banners() {
     var d = new Date().getDate(), h = '';
-    if (S.prefs.remFinal && d >= 1 && d <= 4) h += '<div class="banner">' + t('bannerFinal')(5 - d) + '</div>';
+    if (S.prefs.remFinal && d >= 1 && d <= 4) h += '<div class="banner">' + t('bannerFinal')(4 - d) + '</div>';
     if (S.prefs.remSheet && (d === 1 || d === 11 || d === 21)) h += '<div class="banner">' + t('bannerSheet') + '</div>';
     return h;
   }
@@ -766,7 +766,7 @@ body[data-theme="dark"] .composer textarea{background:#0e1219; border-color:#2b3
     var d = new Date(), k = d.toDateString();
     if (!window.Notification || Notification.permission !== 'granted' || localStorage.getItem('att.notified') === k || !('serviceWorker' in navigator)) return;
     var day = d.getDate(), msg = '';
-    if (S.prefs.remFinal && day >= 1 && day <= 4) msg = t('bannerFinal')(5 - day).replace('⏳ ', '');
+    if (S.prefs.remFinal && day >= 1 && day <= 4) msg = t('bannerFinal')(4 - day).replace('⏳ ', '');
     else if (S.prefs.remSheet && (day === 1 || day === 11 || day === 21)) msg = t('bannerSheet').replace('📬 ', '');
     if (!msg) return;
     localStorage.setItem('att.notified', k);
